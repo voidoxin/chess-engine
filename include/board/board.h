@@ -32,11 +32,11 @@ enum class pieces{//black pieces always : index & 0b1000 != 0
         Black_pawns=13        
 };
 namespace Board_variables{//all game variables
-        inline BitBoard board_table[14];
-        inline BitBoard WhitePieces;     
-        inline BitBoard BlackPieces;
-        inline BitBoard occupied;     
-        inline pieces MailBox[64];
+        inline BitBoard board_table[14];//all the board return squares that occupied by the piece by its number in 'enum class pieces'
+        inline BitBoard WhitePieces; //has only the squares occupied by white pieces not representing piece type    
+        inline BitBoard BlackPieces;//has only the squares occupied by black pieces not representing piece type 
+        inline BitBoard occupied;//show all the squares occupied by pieces no representing type or color  
+        inline pieces MailBox[64];//an array but with type "pieces"  has the type and color of pieces in one square
         inline int side_to_move=0;
         inline int draw_counter=0;    
         inline int enPassantSq=-1;

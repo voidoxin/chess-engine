@@ -22,7 +22,7 @@ flags in moves array in decimal
 14:promotion to rook with capture
 15:promotion to queen with capture
 */
-class MoveGen
+class MoveGen//the Pseudo-legal move generator
 {
     private:
         //helper functions

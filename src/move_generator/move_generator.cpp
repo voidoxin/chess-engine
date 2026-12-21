@@ -470,14 +470,14 @@ void MoveGen::CheckMoveGen(moveList &depth)
     {
         kingSquare=__builtin_ctzll(board_table[static_cast<int>(pieces::Black_king)]);
         dangerSquares=PieceAttacked(squareMask[kingSquare],side_to_move);
-        checkN=__builtin_popcount(dangerSquares);
+        checkN=__builtin_popcount(dangerSquares);//number of checks on the king 
         kingEscapeGen(kingSquare,dangerSquares,BlackPieces,depth);
-        if(checkN==1)
+        if(checkN==1 && MailBox[__builtin_ctzll(dangerSquares)]==pieces::Black_knights)//if the check is not double and the danger piece is not a knight 
         {
-            blockSquares=LUT_gen::queenAttacks(kingSquare) & LUT_gen::queenAttacks(__builtin_ctzll(dangerSquares));
+            blockSquares=LUT_gen::getBetweenSquares(kingSquare,__builtin_ctzll(dangerSquares));
             knightCheckMoveGen(board_table[static_cast<int>(pieces::Black_knights)],dangerSquares,blockSquares,depth);
 
-        }else//double check
+        }else//double check or the danger is knight 
         {
 
         }

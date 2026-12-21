@@ -1,5 +1,5 @@
 /*
-    this file is LUT generator to generate tables for every piece on every square
+    this file is LUT generator to generate tables and masks needed like precomputed moves ect..
 */
 #include"../../include/move_generator/attack_tables.h"
 #include <iostream>
@@ -56,13 +56,59 @@ const BitBoard magicUtils::rook_magicN[64] = {//rook magic numbers ready to be u
 LUT_gen::LUT_gen()//constructor build all LUT tables
 {
     masksGen();
+    BetweenTableGen();
     kingGen();
     knightGen();
     pawnGen();
     bishopGen();
     rookGen();
 }
-void LUT_gen::masksGen()//generate all masks needed
+inline int LUT_gen::x88Square(int& square)
+{
+    return square+(square&56);
+}
+inline BitBoard LUT_gen::rotate(BitBoard& betweenMask,int& start)
+{
+    return (betweenMask<<start)|(betweenMask>>((64-start)&63));//return the betweenMask in the start position by rotation 
+}
+BitBoard LUT_gen::getBetweenSquares(int square1,int square2)
+{
+    int difference=x88Square(square2)-x88Square(square1);
+    BitBoard betweenMask=betweenSquares[difference+119];
+    return rotate(betweenMask,square1);
+}
+void LUT_gen::BetweenTableGen()
+{
+    BitBoard betweenMask;
+    const int x88Steps[8] = 
+    {
+    15,16,17,
+    -1,  1,
+    -17,-16,-15
+    };//directions in 0x88 forme
+    const int boardSteps[8] = 
+    {
+    7,8,9,
+    -1,  1,
+    -9,-8,-7
+    };//directions in board forme "normal forme"
+
+    for(int direction=0;direction<8;direction++)//in every direction 
+    {
+        for(int distance=2;distance<8;distance++)//in every distance to square 
+        {
+            betweenMask=0ULL;
+            for(int StepCounter=1;StepCounter<distance;StepCounter++)//every square in the distance 
+            {
+                int square=(StepCounter*boardSteps[direction]+64)%64;
+                betweenMask|=squareMask[square];
+            }
+            int index=distance*x88Steps[direction]+119;
+            betweenSquares[index]=betweenMask;
+        }
+    }
+}
+void LUT_gen::masksGen()//generate  masks needed
 {
     for(int square=0;square<=56;square+=8)//fileA
     {

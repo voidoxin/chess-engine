@@ -14,6 +14,7 @@ namespace masks{
         inline BitBoard rank7=0ULL;
         inline BitBoard rank8=0ULL;
         inline BitBoard castlingMask[64];
+        inline BitBoard betweenSquares[240]={};//between Table that stores precomputed squares between two squares in the board 
 }
 struct magicUtils {
     static int bishop_shift_number[64];//shift numbers to generate index for bishop
@@ -33,9 +34,12 @@ struct AttackTables {//LUT attack tables storage
 };
 class LUT_gen {
     private:
-        // helpers
-        int N;//number of squares slider can move i need it in shiftGens
-        void masksGen();//init files and ranks i need 
+        // helpers and Masks generator
+        int N;//number of squares slider can move 'a helper variable  in shiftGens'
+        void masksGen();//init files and ranks
+        static int x88Square(int& square);//small helper function 
+        static BitBoard rotate(BitBoard& betweenMask,int& start);
+        void BetweenTableGen();//init the betweenSquares table
         void bishopMaskGen();//init bishopBlindAttacks[]
         std::vector<BitBoard> occupancyGen(BitBoard bishopMask);//return a vector by all possible occupancy on the situation(square)
         BitBoard bishopAttacksGen(int sq,BitBoard occupancy);//generate attack bitboard with square and occupancy for bishop
@@ -52,4 +56,5 @@ class LUT_gen {
     public:
         LUT_gen();
         static BitBoard queenAttacks(int square);//return squares queen can attack in the square by occupancy
+        static BitBoard getBetweenSquares(int square1,int square2);//return squares between two pieces 
 };

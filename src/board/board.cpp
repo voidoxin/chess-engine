@@ -80,7 +80,7 @@ void Board::board_init()
 Board::Board(){
     initSqMask();
     board_init();
-}//constructor init board for first boot
+}//constructor init the board and init the squareMask
 void Board::move_piece(pieces piece,int from,int to)
 {
     if(MailBox[from]!=pieces::empty)
