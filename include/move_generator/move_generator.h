@@ -49,12 +49,14 @@ class MoveGen//the Pseudo-legal move generator
         void bishopQuGen(const BitBoard& bishopSquares,moveList &depth);
         void rookQuGen(const BitBoard& rookSquares,moveList &depth);
         //checkMove generators to generate legal move when king in check
-        void kingEscapeGen(const int& kingSquare,const BitBoard& dangerSquares,const BitBoard& friendly_pieces,moveList &depth);
-        void knightCheckMoveGen(BitBoard knightSquares,const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth);//todo
-        void WhitePawnCheckMoveGen(const BitBoard& pawnSquares,const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth);//todo
-        void BlackPawnCheckMoveGen(const BitBoard& pawnSquares,const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth);//todo
+            //capture escape moves
+            void kingCapCheckMoveGen(const int& kingSquare,const BitBoard& dangerSquares,moveList &depth);
+            void knightCapCheckMoveGen(BitBoard knightSquares,const BitBoard& dangerSquare,moveList &depth);
+            //quiet escape moves
+            void kingQuCheckMoveGen(const int& kingSquare,moveList &depth);
+            void knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard& blockSquares,moveList &depth);
     public:
         void CapMoveGen(moveList &depth);
         void QuMoveGen(moveList &depth);
-        void CheckMoveGen(moveList &depth);
+        void CapCheckMoveGen(moveList &depth);
 };

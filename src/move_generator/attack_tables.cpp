@@ -63,6 +63,13 @@ LUT_gen::LUT_gen()//constructor build all LUT tables
     bishopGen();
     rookGen();
 }
+inline void LUT_gen::initSqMask ()
+{
+    for(int sq=0;sq<64;sq++)
+    {
+        squareMask[sq]= (1ULL << sq);
+    }
+}
 inline int LUT_gen::x88Square(int& square)
 {
     return square+(square&56);
@@ -110,6 +117,7 @@ void LUT_gen::BetweenTableGen()
 }
 void LUT_gen::masksGen()//generate  masks needed
 {
+    initSqMask();
     for(int square=0;square<=56;square+=8)//fileA
     {
         fileA |= squareMask[square];

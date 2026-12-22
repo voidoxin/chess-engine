@@ -2,6 +2,7 @@
 #include "../board/board.h"
 #include <vector>
 using BitBoard = uint64_t;
+inline BitBoard squareMask[64];//a global variable car it used in all the files and classes
 namespace masks{
         inline BitBoard fileA=0ULL;    
         inline BitBoard fileH=0ULL;    
@@ -36,6 +37,7 @@ class LUT_gen {
     private:
         // helpers and Masks generator
         int N;//number of squares slider can move 'a helper variable  in shiftGens'
+        void initSqMask ();
         void masksGen();//init files and ranks
         static int x88Square(int& square);//small helper function 
         static BitBoard rotate(BitBoard& betweenMask,int& start);

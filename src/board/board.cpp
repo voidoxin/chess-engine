@@ -7,14 +7,6 @@
 #include <cstdint>
 using namespace std;
 using namespace Board_variables;
-BitBoard squareMask[64];
-void initSqMask ()
-{
-    for(int sq=0;sq<64;sq++)
-    {
-        squareMask[sq]= (1ULL << sq);
-    }
-}
 void Board::delete_piece(pieces piece,int square)
 {
     board_table[static_cast<int>(piece)] &= ~squareMask[square];//remove piece from board []
@@ -78,7 +70,6 @@ void Board::board_init()
     //add the startup piece placement
 }
 Board::Board(){
-    initSqMask();
     board_init();
 }//constructor init the board and init the squareMask
 void Board::move_piece(pieces piece,int from,int to)
