@@ -43,12 +43,12 @@ inline BitBoard MoveGen::PieceAttacked(BitBoard& pieceSquares,int& color)
     BitBoard value=0ULL;
     while(pieceSq)
     {
-        if(color)
+        if(!color)
         {
             AttackedSq=__builtin_ctzll(pieceSq);
             value|=AttackTables::knightAttacks[AttackedSq]&board_table[static_cast<int>(pieces::Black_knights)];
-            value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&board_table[static_cast<int>(pieces::Black_bishops)]&board_table[static_cast<int>(pieces::Black_queen)];
-            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&board_table[static_cast<int>(pieces::Black_rooks)]&board_table[static_cast<int>(pieces::Black_queen)];
+            value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_bishops)]|board_table[static_cast<int>(pieces::Black_queen)]);
+            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_rooks)]&|board_table[static_cast<int>(pieces::Black_queen)]);
             value|=AttackTables::pawnAttacks[color][AttackedSq]&board_table[static_cast<int>(pieces::Black_pawns)];
             pieceSq&=(pieceSq-1);
         }else
@@ -507,7 +507,7 @@ inline void MoveGen::knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard&
         knightSquares&=(knightSquares-1);
     }
 }
-inline void MoveGen::BlackPawnCapGen(const BitBoard& dangerSquare,moveList &depth)
+inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList &depth)
 {
     BitBoard PawnSq=board_table[static_cast<int>(pieces::Black_pawns)] & ~rank2;//BitBoard of all white pawns on the board
     int PawnSquare;//the square of one pawn
@@ -537,7 +537,7 @@ inline void MoveGen::BlackPawnCapGen(const BitBoard& dangerSquare,moveList &dept
             PawnsCanCap&=(PawnsCanCap-1);
         }
     }//not sure about that todo later
-    PawnSq=board_table[static_cast<int>(pieces::White_pawns)] & rank2;
+    PawnSq=board_table[static_cast<int>(pieces::Black_pawns)] & rank2;
     while(PawnSq)//promotion with capture
     {
         PawnSquare=__builtin_ctzll(PawnSq);

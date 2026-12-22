@@ -52,8 +52,8 @@ class MoveGen//the Pseudo-legal move generator
             //capture escape moves
             void kingCapCheckMoveGen(const int& kingSquare,const BitBoard& dangerSquares,moveList &depth);
             void knightCapCheckMoveGen(BitBoard knightSquares,const BitBoard& dangerSquare,moveList &depth);
-            void BlackPawnCapGen(const BitBoard& dangerSquare,moveList &depth);
-            void WhitePawnCapGen(const BitBoard& dangerSquare,moveList &depth);
+            void BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList &depth);
+            void WhitePawnCapCheckGen(const BitBoard& dangerSquare,moveList &depth);
             //quiet escape moves
             void kingQuCheckMoveGen(const int& kingSquare,moveList &depth);
             void knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard& blockSquares,moveList &depth);
