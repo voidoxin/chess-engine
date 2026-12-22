@@ -270,7 +270,7 @@ inline void MoveGen::BlackPawnCapGen(moveList &depth)
     while(PawnSq)//normal capture move
     {
         PawnSquare=__builtin_ctzll(PawnSq);
-        attack_squares=AttackTables::pawnAttacks[1][PawnSquare] & BlackPieces;
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare] & WhitePieces;
         while(attack_squares)
         {
             addMove(PawnSquare,__builtin_ctzll(attack_squares),4,depth);
@@ -288,18 +288,18 @@ inline void MoveGen::BlackPawnCapGen(moveList &depth)
             PawnsCanCap&=(PawnsCanCap-1);
         }
     }
-    PawnSq=board_table[static_cast<int>(pieces::White_pawns)] & rank2;
+    PawnSq=board_table[static_cast<int>(pieces::Black_pawns)] & rank2;
     while(PawnSq)//promotion with capture
     {
         PawnSquare=__builtin_ctzll(PawnSq);
-        attack_squares=AttackTables::pawnAttacks[1][PawnSquare]& BlackPieces;
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare]& WhitePieces;
         while(attack_squares)
         {
             TheAttackSquare=__builtin_ctzll(attack_squares);
-            addMove(PawnSquare,TheAttackSquare,12,depth);
-            addMove(PawnSquare,TheAttackSquare,13,depth);
-            addMove(PawnSquare,TheAttackSquare,14,depth);
             addMove(PawnSquare,TheAttackSquare,15,depth);
+            addMove(PawnSquare,TheAttackSquare,14,depth);
+            addMove(PawnSquare,TheAttackSquare,13,depth);
+            addMove(PawnSquare,TheAttackSquare,12,depth);
             attack_squares&=(attack_squares-1);
         }
         PawnSq&=(PawnSq-1);
@@ -447,13 +447,6 @@ void MoveGen::CapMoveGen(moveList &depth)
         bishopCapGen(board_table[static_cast<int>(pieces::White_bishops)],BlackPieces,depth);
         rookCapGen(board_table[static_cast<int>(pieces::White_rooks)],BlackPieces,depth);
 }
-/*
-
-
-            here starts check evasion move generator class
-
-
-*/
 inline void MoveGen::kingCapCheckMoveGen(const int& kingSquare,const BitBoard& dangerSquares,moveList &depth)
 {
     BitBoard escapeSquares=AttackTables::kingAttacks[kingSquare]& dangerSquares;
@@ -514,7 +507,53 @@ inline void MoveGen::knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard&
         knightSquares&=(knightSquares-1);
     }
 }
-
+inline void MoveGen::BlackPawnCapGen(const BitBoard& dangerSquare,moveList &depth)
+{
+    BitBoard PawnSq=board_table[static_cast<int>(pieces::Black_pawns)] & ~rank2;//BitBoard of all white pawns on the board
+    int PawnSquare;//the square of one pawn
+    BitBoard attack_squares;
+    int TheAttackSquare;
+    BitBoard SqCanCap;
+    BitBoard PawnsCanCap;
+    while(PawnSq)//normal capture move
+    {
+        PawnSquare=__builtin_ctzll(PawnSq);
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare] & dangerSquare;
+        while(attack_squares)
+        {
+            addMove(PawnSquare,__builtin_ctzll(attack_squares),4,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        PawnSq&= (PawnSq-1);
+    }
+    if(enPassantSq!=-1)//capture en passant
+    {
+        SqCanCap=AttackTables::pawnAttacks[0][enPassantSq];
+        //i used the enemy pawn attacks in enPassant square to know square should pawn be to capture en passant
+        PawnsCanCap=SqCanCap & board_table[static_cast<int>(pieces::Black_pawns)];
+        while(PawnsCanCap)
+        {
+            addMove(__builtin_ctzll(PawnsCanCap),enPassantSq,5,depth);
+            PawnsCanCap&=(PawnsCanCap-1);
+        }
+    }//not sure about that todo later
+    PawnSq=board_table[static_cast<int>(pieces::White_pawns)] & rank2;
+    while(PawnSq)//promotion with capture
+    {
+        PawnSquare=__builtin_ctzll(PawnSq);
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare]& dangerSquare;
+        while(attack_squares)
+        {
+            TheAttackSquare=__builtin_ctzll(attack_squares);
+            addMove(PawnSquare,TheAttackSquare,12,depth);
+            addMove(PawnSquare,TheAttackSquare,13,depth);
+            addMove(PawnSquare,TheAttackSquare,14,depth);
+            addMove(PawnSquare,TheAttackSquare,15,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        PawnSq&=(PawnSq-1);
+    }
+}
 void MoveGen::CapCheckMoveGen(moveList &depth)
 {
     int kingSquare;
