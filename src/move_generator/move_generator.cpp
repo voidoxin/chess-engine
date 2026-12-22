@@ -48,7 +48,7 @@ inline BitBoard MoveGen::PieceAttacked(BitBoard& pieceSquares,int& color)
             AttackedSq=__builtin_ctzll(pieceSq);
             value|=AttackTables::knightAttacks[AttackedSq]&board_table[static_cast<int>(pieces::Black_knights)];
             value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_bishops)]|board_table[static_cast<int>(pieces::Black_queen)]);
-            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_rooks)]&|board_table[static_cast<int>(pieces::Black_queen)]);
+            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_rooks)]|board_table[static_cast<int>(pieces::Black_queen)]);
             value|=AttackTables::pawnAttacks[color][AttackedSq]&board_table[static_cast<int>(pieces::Black_pawns)];
             pieceSq&=(pieceSq-1);
         }else
@@ -475,14 +475,15 @@ inline void MoveGen::kingQuCheckMoveGen(const int& kingSquare,moveList &depth)
         escapeSquares&=(escapeSquares-1);
     }
 }
-inline void MoveGen::knightCapCheckMoveGen(BitBoard knightSquares,const BitBoard& dangerSquare,moveList &depth)
+inline void MoveGen::knightCapCheckMoveGen(BitBoard knightSquares,const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth)
 {
     int knightSq;//square number of one knight 
     BitBoard SquaresCanMove;
+    BitBoard SquaresCanGo=dangerSquare|((WhitePieces&blockSquares));
     while(knightSquares)
     {
         knightSq=__builtin_ctzll(knightSquares);
-        SquaresCanMove=dangerSquare & AttackTables::knightAttacks[knightSq];
+        SquaresCanMove=SquaresCanGo & AttackTables::knightAttacks[knightSq];
         while(SquaresCanMove)
         {
             addMove(knightSq,__builtin_ctzll(SquaresCanMove),4,depth);
@@ -507,7 +508,7 @@ inline void MoveGen::knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard&
         knightSquares&=(knightSquares-1);
     }
 }
-inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList &depth)
+inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth)
 {
     BitBoard PawnSq=board_table[static_cast<int>(pieces::Black_pawns)] & ~rank2;//BitBoard of all white pawns on the board
     int PawnSquare;//the square of one pawn
@@ -515,10 +516,11 @@ inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList 
     int TheAttackSquare;
     BitBoard SqCanCap;
     BitBoard PawnsCanCap;
+    BitBoard SquaresCanGo=dangerSquare|((WhitePieces&blockSquares));
     while(PawnSq)//normal capture move
     {
         PawnSquare=__builtin_ctzll(PawnSq);
-        attack_squares=AttackTables::pawnAttacks[1][PawnSquare] & dangerSquare;
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare] & SquaresCanGo;
         while(attack_squares)
         {
             addMove(PawnSquare,__builtin_ctzll(attack_squares),4,depth);
@@ -526,7 +528,7 @@ inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList 
         }
         PawnSq&= (PawnSq-1);
     }
-    if(enPassantSq!=-1)//capture en passant
+    if(enPassantSq!=-1 && (squareMask[enPassantSq+8]==dangerSquare || (squareMask[enPassantSq]&SquaresCanGo) ) )//capture en passant
     {
         SqCanCap=AttackTables::pawnAttacks[0][enPassantSq];
         //i used the enemy pawn attacks in enPassant square to know square should pawn be to capture en passant
@@ -541,7 +543,7 @@ inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList 
     while(PawnSq)//promotion with capture
     {
         PawnSquare=__builtin_ctzll(PawnSq);
-        attack_squares=AttackTables::pawnAttacks[1][PawnSquare]& dangerSquare;
+        attack_squares=AttackTables::pawnAttacks[1][PawnSquare]& SquaresCanGo;
         while(attack_squares)
         {
             TheAttackSquare=__builtin_ctzll(attack_squares);
@@ -549,6 +551,53 @@ inline void MoveGen::BlackPawnCapCheckGen(const BitBoard& dangerSquare,moveList 
             addMove(PawnSquare,TheAttackSquare,13,depth);
             addMove(PawnSquare,TheAttackSquare,14,depth);
             addMove(PawnSquare,TheAttackSquare,15,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        PawnSq&=(PawnSq-1);
+    }
+}
+inline void MoveGen::WhitePawnCapCheckGen(const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth)
+{
+    BitBoard PawnSq=board_table[static_cast<int>(pieces::White_pawns)] & ~rank7;//BitBoard of all white pawns on the board
+    int PawnSquare;//the square of one pawn
+    BitBoard attack_squares;
+    int TheAttackSquare;
+    BitBoard SqCanCap;
+    BitBoard PawnsCanCap;
+    BitBoard SquaresCanGo=dangerSquare|((WhitePieces&blockSquares));
+    while(PawnSq)//normal capture move
+    {
+        PawnSquare=__builtin_ctzll(PawnSq);
+        attack_squares=AttackTables::pawnAttacks[0][PawnSquare] & SquaresCanGo;
+        while(attack_squares)
+        {
+            addMove(PawnSquare,__builtin_ctzll(attack_squares),4,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        PawnSq&= (PawnSq-1);
+    }
+    if(enPassantSq!=-1 && (squareMask[enPassantSq-8]==dangerSquare || (squareMask[enPassantSq] & SquaresCanGo) ) )//capture en passant
+    {
+        SqCanCap=AttackTables::pawnAttacks[1][enPassantSq];//i used the enemy pawn attacks in enPassant square to know square should pawn be to capture en passant
+        PawnsCanCap=SqCanCap & board_table[static_cast<int>(pieces::White_pawns)];
+        while(PawnsCanCap)
+        {
+            addMove(__builtin_ctzll(PawnsCanCap),enPassantSq,5,depth);
+            PawnsCanCap&=(PawnsCanCap-1);
+        }
+    }
+    PawnSq=board_table[static_cast<int>(pieces::White_pawns)] & rank7;
+    while(PawnSq)//promotion with capture
+    {
+        PawnSquare=__builtin_ctzll(PawnSq);
+        attack_squares=AttackTables::pawnAttacks[0][PawnSquare]& SquaresCanGo;
+        while(attack_squares)
+        {
+            TheAttackSquare=__builtin_ctzll(attack_squares);
+            addMove(PawnSquare,TheAttackSquare,15,depth);
+            addMove(PawnSquare,TheAttackSquare,14,depth);
+            addMove(PawnSquare,TheAttackSquare,13,depth);
+            addMove(PawnSquare,TheAttackSquare,12,depth);
             attack_squares&=(attack_squares-1);
         }
         PawnSq&=(PawnSq-1);
@@ -566,12 +615,12 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
         dangerSquares=PieceAttacked(squareMask[kingSquare],side_to_move);
         checkN=__builtin_popcount(dangerSquares);//number of checks on the king 
         kingCapCheckMoveGen(kingSquare,dangerSquares,depth);
-        if(checkN==1 && MailBox[__builtin_ctzll(dangerSquares)]==pieces::Black_knights)//if the check is not double and the danger piece is not a knight 
+        if(checkN==1)//if the check is not double and the danger piece is not a knight 
         {
-            blockSquares=LUT_gen::getBetweenSquares(kingSquare,__builtin_ctzll(dangerSquares));
-            knightCapCheckMoveGen(board_table[static_cast<int>(pieces::Black_knights)],dangerSquares,depth);
+            blockSquares=(LUT_gen::getBetweenSquares(kingSquare,__builtin_ctzll(dangerSquares)))*!(MailBox[__builtin_ctzll(dangerSquares)]==pieces::Black_knights);
+            knightCapCheckMoveGen(board_table[static_cast<int>(pieces::Black_knights)],dangerSquares,blockSquares,depth);
 
-        }else//double check or the danger is knight 
+        }else//double check
         {
 
         }
@@ -584,7 +633,7 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
         if(checkN==1)
         {
             blockSquares=LUT_gen::queenAttacks(kingSquare) & LUT_gen::queenAttacks(__builtin_ctzll(dangerSquares));
-            knightCapCheckMoveGen(board_table[static_cast<int>(pieces::White_knights)],dangerSquares,depth);
+            knightCapCheckMoveGen(board_table[static_cast<int>(pieces::White_knights)],dangerSquares,blockSquares,depth);
         }else//double check
         {
             
