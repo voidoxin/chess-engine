@@ -666,7 +666,7 @@ inline void MoveGen::queenCapCheckGen(BitBoard queenSquares,const BitBoard& dang
     while(queenSquares)
     {
         queenSq=__builtin_ctzll(queenSquares);
-        attack_squares=LUT_gen::queenAttacks(queenSq)& (dangerSquare|enemy_pieces);
+        attack_squares=LUT_gen::queenAttacks(queenSq)& (dangerSquare|(enemy_pieces&blockSquares));
         while(attack_squares)
         {
             addMove(queenSq,__builtin_ctzll(attack_squares),4,depth);
@@ -691,6 +691,38 @@ inline void MoveGen::queenQuCheckGen(BitBoard queenSquares,const BitBoard& block
         queenSquares&=(queenSquares-1);
     }   
 }
+inline void MoveGen::bishopCapCheckGen(BitBoard bishop_squares,const BitBoard& dangerSquare,const BitBoard& blockSquares,const BitBoard& enemy_pieces,moveList &depth)
+{
+    BitBoard attack_squares;
+    int bishopSq;
+    while(bishop_squares)
+    {
+        bishopSq=__builtin_ctzll(bishop_squares);
+        attack_squares=AttackTables::bishopAttacks[bishopSq][bishopIndexCalc(bishopSq)]& (dangerSquare|(blockSquares&enemy_pieces));
+        while(attack_squares)
+        {
+            addMove(bishopSq,__builtin_ctzll(attack_squares),4,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        bishop_squares&=(bishop_squares-1);
+    }
+}
+inline void MoveGen::bishopQuCheckGen(BitBoard bishop_squares,const BitBoard& blockSquares,moveList &depth)
+{
+    BitBoard attack_squares;
+    int bishopSq;
+    while(bishop_squares)
+    {
+        bishopSq=__builtin_ctzll(bishop_squares);
+        attack_squares=AttackTables::bishopAttacks[bishopSq][bishopIndexCalc(bishopSq)]& (blockSquares & ~occupied);
+        while(attack_squares)
+        {
+            addMove(bishopSq,__builtin_ctzll(attack_squares),0,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        bishop_squares&=(bishop_squares-1);
+    }
+}
 void MoveGen::CapCheckMoveGen(moveList &depth)
 {
     int kingSquare;
@@ -711,6 +743,7 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
             knightCapCheckMoveGen(board_table[static_cast<int>(pieces::Black_knights)],dangerSquare,blockSquares,depth);
             BlackPawnCapCheckGen(dangerSquare,blockSquares,depth);
             queenCapCheckGen(board_table[static_cast<int>(pieces::Black_queen)],dangerSquare,blockSquares,WhitePieces,depth);
+            bishopCapCheckGen(board_table[static_cast<int>(pieces::Black_bishops)],dangerSquare,blockSquares,WhitePieces,depth);
         }
         //if double check all ready king check moves are created there is no other moves
     }else
@@ -725,6 +758,7 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
             knightCapCheckMoveGen(board_table[static_cast<int>(pieces::White_knights)],dangerSquare,blockSquares,depth);
             WhitePawnCapCheckGen(dangerSquare,blockSquares,depth);
             queenCapCheckGen(board_table[static_cast<int>(pieces::White_queen)],dangerSquare,blockSquares,BlackPieces,depth);
+            bishopCapCheckGen(board_table[static_cast<int>(pieces::White_bishops)],dangerSquare,blockSquares,BlackPieces,depth);
         }
     }
 }
@@ -748,6 +782,7 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
             knightQuCheckMoveGen(board_table[static_cast<int>(pieces::Black_knights)],blockSquares,depth);
             BlackPawnQuCheckGen(blockSquares,depth);
             queenQuCheckGen(board_table[static_cast<int>(pieces::Black_queen)],blockSquares,depth);
+            bishopQuCheckGen(board_table[static_cast<int>(pieces::Black_bishops)],blockSquares,depth);
         }
         //if double check all ready king check moves are created there is no other moves
     }else
