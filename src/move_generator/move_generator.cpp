@@ -50,14 +50,16 @@ inline BitBoard MoveGen::PieceAttacked(BitBoard& pieceSquares,int& color)
             value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_bishops)]|board_table[static_cast<int>(pieces::Black_queen)]);
             value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::Black_rooks)]|board_table[static_cast<int>(pieces::Black_queen)]);
             value|=AttackTables::pawnAttacks[color][AttackedSq]&board_table[static_cast<int>(pieces::Black_pawns)];
+            value|=AttackTables::kingAttacks[AttackedSq] & board_table[static_cast<int>(pieces::Black_king)];
             pieceSq&=(pieceSq-1);
         }else
         {
             AttackedSq=__builtin_ctzll(pieceSq);
             value|=AttackTables::knightAttacks[AttackedSq]&board_table[static_cast<int>(pieces::White_knights)];
-            value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&board_table[static_cast<int>(pieces::White_bishops)]|board_table[static_cast<int>(pieces::White_queen)];
-            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&board_table[static_cast<int>(pieces::White_rooks)]|board_table[static_cast<int>(pieces::White_queen)];
+            value|=AttackTables::bishopAttacks[AttackedSq][bishopIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::White_bishops)]|board_table[static_cast<int>(pieces::White_queen)]);
+            value|=AttackTables::rookAttacks[AttackedSq][rookIndexCalc(AttackedSq)]&(board_table[static_cast<int>(pieces::White_rooks)]|board_table[static_cast<int>(pieces::White_queen)]);
             value|=AttackTables::pawnAttacks[color][AttackedSq]&board_table[static_cast<int>(pieces::White_pawns)];
+            value|=AttackTables::kingAttacks[AttackedSq] & board_table[static_cast<int>(pieces::White_king)];
             pieceSq&=(pieceSq-1);
         }
     }
@@ -69,7 +71,6 @@ inline void MoveGen::knightCapGen(const BitBoard& knightSquares,const BitBoard& 
     BitBoard knightSq=knightSquares;
     int square;
     int attackSquare;
-    int flag;
     while(knightSq)
     {
         square=__builtin_ctzll(knightSq);
@@ -89,7 +90,6 @@ inline void MoveGen::knightQuGen(const BitBoard& knightSquare,moveList &depth)
     BitBoard knightSq=knightSquare;
     int square;
     int attackSquare;
-    int flag;
     while(knightSq)
     {
         square=__builtin_ctzll(knightSq);
@@ -109,7 +109,6 @@ inline void MoveGen::kingCapGen(const BitBoard& kingSquares,const BitBoard& enem
     BitBoard kingSq=kingSquares;
     int square;
     int attackSquare;
-    int flag;
     square=__builtin_ctzll(kingSq);
     tempAttackTable=AttackTables::kingAttacks[square]& enemy_pieces;
     while(tempAttackTable)
@@ -206,7 +205,7 @@ inline void MoveGen::BlackPawnQuGen(moveList &depth)
         addMove(attackSq+16,attackSq,1,depth);
         doubleStep&= (doubleStep-1);
     }
-    OneStep=((board_table[static_cast<int>(pieces::Black_pawns)]& rank2)<<8)& ~occupied;
+    OneStep=((board_table[static_cast<int>(pieces::Black_pawns)]& rank2)>>8)& ~occupied;
     while(OneStep)
     {
         attackSq=__builtin_ctzll(OneStep);
@@ -463,14 +462,9 @@ inline void MoveGen::kingCapCheckMoveGen(const int& kingSquare,const BitBoard& d
 inline void MoveGen::kingQuCheckMoveGen(const int& kingSquare,moveList &depth)
 {
     BitBoard escapeSquares=AttackTables::kingAttacks[kingSquare]& ~occupied;
-    int escapeSq;
     while(escapeSquares)
     {
-        escapeSq=__builtin_ctzll(escapeSquares);
-        if(escapeSq)
-        {
-            addMove(kingSquare,escapeSq,0,depth);
-        }
+        addMove(kingSquare,__builtin_ctzll(escapeSquares),0,depth);
         escapeSquares&=(escapeSquares-1);
     }
 }
@@ -573,7 +567,7 @@ inline void MoveGen::BlackPawnQuCheckGen(const BitBoard& blockSquares,moveList &
         addMove(attackSq+16,attackSq,1,depth);
         doubleStep&= (doubleStep-1);
     }
-    OneStep=((board_table[static_cast<int>(pieces::White_pawns)]& rank2)<<8)& (blockSquares& ~occupied);
+    OneStep=((board_table[static_cast<int>(pieces::White_pawns)]& rank2)>>8)& (blockSquares& ~occupied);
     while(OneStep)
     {
         attackSq=__builtin_ctzll(OneStep);
