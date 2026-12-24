@@ -69,6 +69,7 @@ void Board::board_init()
     }
     //add the startup piece placement
 }
+constexpr bool isPawn(pieces piece) { return (0x2080u >> static_cast<int>(piece))& 1u ;}//a function return if the piece is pawn or no
 Board::Board(){
     board_init();
 }//constructor init the board and init the squareMask
@@ -81,7 +82,7 @@ void Board::move_piece(pieces piece,int from,int to)
             delete_piece(MailBox[to],to);
             draw_counter=-1;
         }//method
-    if(!((static_cast<int>(piece)^7)&11))//check if the piece moved is pawn "!((static_cast<int>(piece)^7)&11)" return true if the piece is black
+    if(isPawn(piece))//check if the piece moved is pawn "!((static_cast<int>(piece)^7)&11)" return true if the piece is black
     {
         draw_counter=-1;
     }

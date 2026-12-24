@@ -144,7 +144,7 @@ void LUT_gen::masksGen()//generate  masks needed
     castlingMask[H1]=14;
     castlingMask[E8]=3;
     castlingMask[A8]=7;
-    castlingMask[H8]=1;
+    castlingMask[H8]=11;
 }
 void LUT_gen::kingGen()
 {

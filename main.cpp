@@ -8,9 +8,9 @@ using namespace std;
 int main()
 {
     auto start=chrono::high_resolution_clock::now();
-    LUT_gen LUT;
-    Board board;
-    MoveGen Gen;
+    LUT_gen LUT;//a init all precomputed tables and masks
+    Board board;//init the board by adding pieces to their start place
+    MoveGen Gen;//an object used to control move generator 
     moveList depth1;
     Gen.CapMoveGen(depth1);
     Gen.QuMoveGen(depth1);
