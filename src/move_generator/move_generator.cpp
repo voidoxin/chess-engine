@@ -567,7 +567,7 @@ inline void MoveGen::BlackPawnQuCheckGen(const BitBoard& blockSquares,moveList &
         addMove(attackSq+16,attackSq,1,depth);
         doubleStep&= (doubleStep-1);
     }
-    OneStep=((board_table[static_cast<int>(pieces::White_pawns)]& rank2)>>8)& (blockSquares& ~occupied);
+    OneStep=((board_table[static_cast<int>(pieces::Black_pawns)]& rank2)>>8)& (blockSquares& ~occupied);
     while(OneStep)
     {
         attackSq=__builtin_ctzll(OneStep);
@@ -801,7 +801,7 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
     {
         kingSquare=__builtin_ctzll(board_table[static_cast<int>(pieces::Black_king)]);
         dangerSquare=PieceAttacked(squareMask[kingSquare],side_to_move);
-        checkN=__builtin_popcount(dangerSquare);//number of checks on the king 
+        checkN=__builtin_popcountll(dangerSquare);//number of checks on the king 
         kingQuCheckMoveGen(kingSquare,depth);//because it should be done in normal check or double check
         if(checkN==1)//if the check is not double and the danger piece is not a knight 
         {
@@ -819,7 +819,7 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
     {
         kingSquare=__builtin_ctzll(board_table[static_cast<int>(pieces::White_king)]);
         dangerSquare=PieceAttacked(squareMask[kingSquare],side_to_move);
-        checkN=__builtin_popcount(dangerSquare);
+        checkN=__builtin_popcountll(dangerSquare);
         kingQuCheckMoveGen(kingSquare,depth);
         if(checkN==1)
         {

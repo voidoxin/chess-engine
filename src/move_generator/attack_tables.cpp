@@ -342,7 +342,7 @@ void LUT_gen::bishopGen()
     {
         vector<BitBoard> occupancies=occupancyGen(AttackTables::bishopBlindAttacks[sq]);
         bishopShiftGen(N,sq);//generate shift number for every square
-        for(int i=0;i<occupancies.size();i++)
+        for(size_t i=0;i<occupancies.size();i++)//size_t is used to avoid warnings in compiling
         {
             AttackTables::bishopAttacks[sq][(occupancies[i]*magicUtils::bishop_magicN[sq])>>magicUtils::bishop_shift_number[sq]]=bishopAttacksGen(sq,occupancies[i]);
         }
@@ -447,7 +447,7 @@ void LUT_gen::rookGen()
     {
         vector<BitBoard> occupancies=occupancyGen(AttackTables::rookBlindAttacks[sq]);
         rookShiftGen(N,sq);//generate shift number for every square
-        for(int i=0;i<occupancies.size();i++)
+        for(size_t i=0;i<occupancies.size();i++)//size_t is used to avoid warnings in compiling
         {
             AttackTables::rookAttacks[sq][(occupancies[i]*magicUtils::rook_magicN[sq])>>magicUtils::rook_shift_number[sq]]=rookAttackGen(sq,occupancies[i]);
         }
