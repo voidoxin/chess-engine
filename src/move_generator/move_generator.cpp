@@ -723,6 +723,38 @@ inline void MoveGen::bishopQuCheckGen(BitBoard bishop_squares,const BitBoard& bl
         bishop_squares&=(bishop_squares-1);
     }
 }
+inline void MoveGen::rookCapCheckGen(BitBoard rook_squares,const BitBoard& dangerSquare,const BitBoard& blockSquares,const BitBoard& enemy_pieces,moveList &depth)
+{
+    int rookSq;
+    BitBoard attack_squares;
+    while(rook_squares)
+    {
+        rookSq=__builtin_ctzll(rook_squares);
+        attack_squares=AttackTables::rookAttacks[rookSq][rookIndexCalc(rookSq)]& (dangerSquare|(blockSquares&enemy_pieces));
+        while(attack_squares)
+        {
+            addMove(rookSq,__builtin_ctzll(attack_squares),4,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        rook_squares&=(rook_squares-1);
+    }
+}
+inline void MoveGen::rookQuCheckGen(BitBoard rook_squares,const BitBoard& blockSquares,moveList &depth)
+{
+    int rookSq;
+    BitBoard attack_squares;
+    while(rook_squares)
+    {
+        rookSq=__builtin_ctzll(rook_squares);
+        attack_squares=AttackTables::rookAttacks[rookSq][rookIndexCalc(rookSq)]& blockSquares & ~occupied;
+        while(attack_squares)
+        {
+            addMove(rookSq,__builtin_ctzll(attack_squares),0,depth);
+            attack_squares&=(attack_squares-1);
+        }
+        rook_squares&=(rook_squares-1);
+    }
+}
 void MoveGen::CapCheckMoveGen(moveList &depth)
 {
     int kingSquare;
@@ -744,6 +776,7 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
             BlackPawnCapCheckGen(dangerSquare,blockSquares,depth);
             queenCapCheckGen(board_table[static_cast<int>(pieces::Black_queen)],dangerSquare,blockSquares,WhitePieces,depth);
             bishopCapCheckGen(board_table[static_cast<int>(pieces::Black_bishops)],dangerSquare,blockSquares,WhitePieces,depth);
+            rookCapCheckGen(board_table[static_cast<int>(pieces::Black_rooks)],dangerSquare,blockSquares,WhitePieces,depth);
         }
         //if double check all ready king check moves are created there is no other moves
     }else
@@ -759,6 +792,7 @@ void MoveGen::CapCheckMoveGen(moveList &depth)
             WhitePawnCapCheckGen(dangerSquare,blockSquares,depth);
             queenCapCheckGen(board_table[static_cast<int>(pieces::White_queen)],dangerSquare,blockSquares,BlackPieces,depth);
             bishopCapCheckGen(board_table[static_cast<int>(pieces::White_bishops)],dangerSquare,blockSquares,BlackPieces,depth);
+            rookCapCheckGen(board_table[static_cast<int>(pieces::White_rooks)],dangerSquare,blockSquares,BlackPieces,depth);
         }
     }
 }
@@ -773,7 +807,7 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
         kingSquare=__builtin_ctzll(board_table[static_cast<int>(pieces::Black_king)]);
         dangerSquare=PieceAttacked(squareMask[kingSquare],side_to_move);
         checkN=__builtin_popcount(dangerSquare);//number of checks on the king 
-        kingQuCheckMoveGen(kingSquare,depth);
+        kingQuCheckMoveGen(kingSquare,depth);//because it should be done in normal check or double check
         if(checkN==1)//if the check is not double and the danger piece is not a knight 
         {
             blockSquares=(LUT_gen::getBetweenSquares(kingSquare,__builtin_ctzll(dangerSquare)))*!(MailBox[__builtin_ctzll(dangerSquare)]==pieces::White_knights);
@@ -783,6 +817,7 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
             BlackPawnQuCheckGen(blockSquares,depth);
             queenQuCheckGen(board_table[static_cast<int>(pieces::Black_queen)],blockSquares,depth);
             bishopQuCheckGen(board_table[static_cast<int>(pieces::Black_bishops)],blockSquares,depth);
+            rookQuCheckGen(board_table[static_cast<int>(pieces::Black_rooks)],blockSquares,depth);
         }
         //if double check all ready king check moves are created there is no other moves
     }else
@@ -797,6 +832,8 @@ void MoveGen::QuCheckMoveGen(moveList &depth)
             knightQuCheckMoveGen(board_table[static_cast<int>(pieces::White_knights)],blockSquares,depth);
             WhitePawnQuCheckGen(blockSquares,depth);
             queenQuCheckGen(board_table[static_cast<int>(pieces::White_queen)],blockSquares,depth);
+            bishopQuCheckGen(board_table[static_cast<int>(pieces::White_bishops)],blockSquares,depth);
+            rookQuCheckGen(board_table[static_cast<int>(pieces::White_rooks)],blockSquares,depth);
         }
     }    
 }

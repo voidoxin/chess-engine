@@ -56,6 +56,7 @@ class MoveGen//the Pseudo-legal move generator
             void WhitePawnCapCheckGen(const BitBoard& dangerSquare,const BitBoard& blockSquares,moveList &depth);
             void queenCapCheckGen(BitBoard queenSquares,const BitBoard& dangerSquare,const BitBoard& blockSquares,const BitBoard& enemy_pieces,moveList &depth);
             void bishopCapCheckGen(BitBoard bishop_squares,const BitBoard& dangerSquare,const BitBoard& blockSquares,const BitBoard& enemy_pieces,moveList &depth);
+            void rookCapCheckGen(BitBoard rook_squares,const BitBoard& dangerSquare,const BitBoard& blockSquares,const BitBoard& enemy_pieces,moveList &depth);
             //quiet escape moves
             void kingQuCheckMoveGen(const int& kingSquare,moveList &depth);
             void knightQuCheckMoveGen(BitBoard knightSquares,const BitBoard& blockSquares,moveList &depth);
@@ -63,6 +64,7 @@ class MoveGen//the Pseudo-legal move generator
             void WhitePawnQuCheckGen(const BitBoard& blockSquares,moveList &depth);
             void queenQuCheckGen(BitBoard queenSquares,const BitBoard& blockSquares,moveList &depth);
             void bishopQuCheckGen(BitBoard bishop_squares,const BitBoard& blockSquares,moveList &depth);
+            void rookQuCheckGen(BitBoard rook_squares,const BitBoard& blockSquares,moveList &depth);
     public:
         void CapMoveGen(moveList &depth);
         void QuMoveGen(moveList &depth);
